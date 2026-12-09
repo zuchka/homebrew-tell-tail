@@ -8,8 +8,12 @@ on:
     inputs:
       tag:
         description: Published stable Tell-Tail release tag, such as v0.2.0
-        required: true
+        required: false
         type: string
+      verify_only:
+        description: Run packaging checks without importing a release
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -60,7 +64,7 @@ jobs:
           cp preview.rb "$(brew --repository zuchka/tell-tail)/tell-tail.rb"
           brew style --formula zuchka/tell-tail/tell-tail
   fetch:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && !inputs.verify_only
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.release.outputs.version }}
